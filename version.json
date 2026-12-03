@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "_note": "版本唯一来源。修改版本时只改这一个文件，其余引用版本号的位置需同步更新。",
+  "_syncTargets": [
+    "cep/CSXS/manifest.xml (ExtensionBundleVersion + Extension Version)",
+    "cep/index.html (Noniika vX)",
+    "cep/js/main.js (Noniika vX)",
+    "pipeline/package.json (version)",
+    "THIRD-PARTY-NOTICES.md (对应版本：vX)"
+  ]
+}

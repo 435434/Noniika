@@ -1,0 +1,29 @@
+# ===== Noniika · AE 自动字幕 =====
+
+# 依赖与缓存
+node_modules/
+__pycache__/
+*.pyc
+
+# 本地大体积资源（随安装包分发，不进仓库）
+python-env/
+models/
+runtime/
+whisper.cpp/
+pipeline/vendor/ffmpeg/
+
+# 构建与发布产物
+插件打包/
+发布/
+插件备份/
+
+# 本地工作区
+.workbuddy/
+自用补丁/
+
+# 系统与编辑器杂物
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+.rnd

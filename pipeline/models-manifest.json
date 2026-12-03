@@ -1,0 +1,40 @@
+{
+  "_note": "模型完整性清单。下载后按这里校验 SHA-256，不符就删掉重下。改之前先确认真值来源，别手抄。",
+  "_source": "whisper：取 hf-mirror 模型仓库 tree 接口的 lfs.oid（即 SHA-256）。已用对应模型文件实算哈希交叉验证，完全一致。",
+  "_why": "体积对不代表内容对：镜像被换、错包、跨源字节不一致都会让体积正确而内容错误。",
+  "whisper": {
+    "ggml-small.bin": {
+      "size": 487601967,
+      "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"
+    },
+    "ggml-medium.bin": {
+      "size": 1533763059,
+      "sha256": "6c14d5adee5f86394037b4e4e8b59f1673b6cee10e3cf0b11bbdbee79c156208"
+    },
+    "ggml-large-v3-q5_0.bin": {
+      "size": 1081140203,
+      "sha256": "d75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1"
+    },
+    "ggml-large-v3-turbo.bin": {
+      "size": 1624555275,
+      "sha256": "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69"
+    }
+  },
+  "uvr": {
+    "_pending": "UVR 模型来自 GitHub Release（TRvlvr/model_repo），其 API 不提供文件哈希，暂无法建立可信真值。待办：从官方 audio-separator 首次下载后记录哈希并人工比对上游。在此之前 UVR 只做体积校验。"
+  },
+  "stems": {
+    "_source": "取 huggingface 模型仓库 tree 接口的 lfs.oid（即 SHA-256）。各文件哈希均已实算交叉验证，完全一致。",
+    "_license": "Kim_Vocal_2 那个仓库 cardData 写的是 license: other / license_name: unknown —— 上游没有声明许可；mel_band_roformer_kim 是 license: mit（上游 KimberleyJSN/melbandroformer）。两者都**不随分发包分发**，只能由用户通过下载器自取。",
+    "mdx_net_kim_vocal_2-17M-v1.0-F32.gguf": {
+      "size": 66709536,
+      "sha256": "fb8810bb08c96724b1bee802f05ce943303429157b8b05b9189a272fd74d3a83",
+      "_repo": "thepatch/mdx-net-kim-vocal-2-GGUF"
+    },
+    "mel_band_roformer_kim-0.2B-v1.0-F16.gguf": {
+      "size": 456987072,
+      "sha256": "096e097b66367654c9b909979a55cf873a7a4d784f4599d4754ff420492ee139",
+      "_repo": "thepatch/mel-band-roformer-kim-GGUF"
+    }
+  }
+}

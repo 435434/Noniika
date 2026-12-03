@@ -1,0 +1,193 @@
+/* ===== AE 面板适配 =====
+/* 设计稿的 .app 是 460px 定宽的"网页假面板"，放进 AE 不铺满窗口，
+   内容一多上下就被裁。这段把面板改成铺满，让日志/模型详情吸收剩余高度，
+   窄面板收窄左栏。⚠ 重建面板时必须带上这段，
+   否则一重建就回到被裁的样子。 */
+/* ============================================================================
+   CEP 适配
+   面板本身就是窗口：铺满、不要 460 的居中卡片与投影；页面高度受限，
+   日志 / 模型详情吸收剩余高度并在框内滚动，避免在 AE 里上下被裁。
+   ============================================================================ */
+html, body { height: 100%; overflow: hidden; }
+body { padding: 0; display: block; background: var(--bg); }
+.app { width: 100%; max-width: none; height: 100%; min-height: 0;
+  border: 0; border-radius: 0; box-shadow: none; }
+.col { overflow: hidden; }
+.page.on { flex: 1; min-height: 0; overflow: hidden; }
+.grp.on { flex: 1; min-height: 0; }
+#logBox { flex: 1 1 auto; min-height: 100px; }
+#asrTsBox { flex: 1 1 auto; min-height: 100px; max-height: none; }
+
+/* ============================================================================
+   小窗口适配
+   依赖列表改单列、值换行到下一行；窄面板收窄左栏；主列允许细滚动条兜底。
+   ============================================================================ */
+#uvrDeps { grid-template-columns: 1fr; }
+#uvrDeps .er { flex-wrap: wrap; align-items: flex-start; row-gap: 2px; }
+#uvrDeps .er b { margin-left: 0; width: 100%; padding-left: 14px;
+  white-space: normal; text-align: left; line-height: 1.45; }
+.col { overflow-y: auto; scrollbar-width: thin; }
+.col::-webkit-scrollbar { width: 6px; }
+.col::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 3px; }
+.col::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+@media (max-width: 560px) {
+  .rail { flex: 0 0 96px; padding: 10px 5px; }
+  .ritem { padding: 8px 5px; }
+  .ritem b { font-size: 11.5px; }
+  .askrow b { width: auto; }
+  .row2 { grid-template-columns: 1fr; }
+}
+
+/* ============================================================================
+   折叠开合 / 报错轻提示 / 全界面尺寸适配
+   规矩：卡片保持自然高度、绝不被压扁；末块吸收剩余高度（页底不留空白）；
+   内容真的放不下时主列滚动（细滚动条），而不是把控件挤没。
+   ============================================================================ */
+.col { overflow-y: auto; overflow-x: hidden; }
+.page.on { flex: 1 0 auto; min-height: 100%; overflow: visible; }
+.page.on > *, .grp.on > * { flex: 0 0 auto; }
+.grp.on { flex: 1 0 auto; min-height: 0; }
+
+/* 末块吸收剩余高度：只给日志/模型详情这类框内滚动视口，普通卡片保持自然高度 */
+#logBox, #asrTsBox { flex: 0 0 auto; }
+#logBox { min-height: 132px; }
+#logBox.fillsp, #asrTsBox.fillsp { flex: 1 1 auto !important; min-height: 120px; max-height: none; }
+#logBox.closed, #asrTsBox.closed { flex: 0 0 auto !important; min-height: 0; max-height: none; }
+
+/* 折叠：标题行之外全部收起，开合双向都走 class */
+.card.closed > *:not(.foldhead) { display: none !important; }
+.foldhead { user-select: none; border-radius: 4px; }
+.foldhead:hover > span { color: #fff; }
+.foldhead:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+/* ---- 三问条：三档版式，任何尺寸都看得见 ---- */
+.askbar { flex: none !important; }
+.askbar[data-fit="tight"] .askrow { padding: 4px 8px; font-size: 11px; gap: 5px; }
+.askbar[data-fit="tight"] .askrow b { width: auto; font-size: 10px; }
+.askbar[data-fit="tiles"] { display: grid; grid-template-columns: repeat(3, 1fr); }
+.askbar[data-fit="tiles"] .askrow {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "dot label" "val val";
+  align-items: center; column-gap: 4px; row-gap: 3px; padding: 6px 7px;
+  border-bottom: 0; border-right: 1px solid #333; min-width: 0; }
+.askbar[data-fit="tiles"] .askrow:last-child { border-right: 0; }
+.askbar[data-fit="tiles"] .askrow .dot { grid-area: dot; }
+.askbar[data-fit="tiles"] .askrow b { grid-area: label; width: auto; font-size: 9.5px; }
+.askbar[data-fit="tiles"] .askrow .v {
+  grid-area: val; font-size: 10.5px; line-height: 1.35; white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- 报错轻提示：一行短讯 + 查看 + 关闭 ---- */
+.toast { pointer-events: none; display: flex; align-items: center; gap: 8px;
+  max-width: calc(100vw - 24px); padding: 7px 8px 7px 12px; border-radius: 10px; bottom: 14px; }
+.toast.on { pointer-events: auto; }
+.toast .tmsg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+.toast .tdot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #6a6a6a; }
+.toast .tdot.err { background: var(--err); }
+.toast .tdot.warn { background: var(--warn); }
+.toast .tdot.ok { background: var(--ok); }
+.toast .tdot.info { background: var(--accent); }
+.toast.err { border-color: #7a3a3a; background: #332626; }
+.toast.warn { border-color: #7a6530; background: #322c20; }
+.toast .tact { flex: none; background: #3a3a3a; border: 1px solid #555; color: #dceafc;
+  font-size: 11px; padding: 2px 9px; border-radius: 6px; }
+.toast .tact:hover { background: #4a4a4a; }
+.toast .tclose { flex: none; background: none; border: 0; color: var(--fg-hint);
+  font-size: 14px; line-height: 1; padding: 2px 4px; }
+.toast .tclose:hover { color: #fff; }
+#log > div.flash { background: #3a2f22; box-shadow: inset 2px 0 0 var(--warn); }
+
+/* ---- 弹层 / 下拉在窄面板里不越界 ---- */
+.askbox { max-width: calc(100vw - 24px); }
+.ddlist { max-height: 60vh; overflow-y: auto; }
+
+/* ---- 宽度档位 ---- */
+@media (max-width: 560px) {
+  .row3 { grid-template-columns: 1fr 1fr; }
+  .lv2 button { font-size: 10px; padding: 5px 2px; }
+  .rvrow .tm { flex: 0 0 78px; }
+  .rvrow .tmin { width: 32px; }
+}
+@media (max-width: 400px) {
+  .row2, .row3 { grid-template-columns: 1fr; }
+  .lv2 { grid-auto-columns: minmax(64px, 1fr); overflow-x: auto; scrollbar-width: none; }
+  .lv2::-webkit-scrollbar { height: 0; }
+  .actions.trio { grid-template-columns: 1fr; }
+  .railfoot { flex: 1 1 100%; margin-top: 0; padding-top: 4px; }
+  .rvrow { height: auto; flex-wrap: wrap; row-gap: 3px; padding: 5px 8px; }
+  .rvrow input.rvtext { flex: 1 1 100%; }
+}
+/* ---- 高度档位：矮面板收紧间距，但不藏任何信息 ---- */
+@media (max-height: 560px) {
+  .page { padding: 8px 10px 10px; }
+  .card { padding: 7px 9px; }
+  .runbtn { min-height: 40px; }
+  .rail { gap: 6px; padding: 8px 6px; }
+  .ritem { padding: 6px 5px; }
+  .topbar { padding: 6px 10px; }
+}
+
+/* ---- 补充：依赖格按宽度回两列 / 主列不露滚动条 / 弹层不超高 ---- */
+#uvrDeps { grid-template-columns: 1fr 1fr; }
+#uvrDeps .er { flex-wrap: nowrap; align-items: center; row-gap: 0; }
+#uvrDeps .er b { margin-left: auto; width: auto; padding-left: 0;
+  white-space: nowrap; text-align: right; line-height: normal; }
+.col { scrollbar-width: none; }
+.col::-webkit-scrollbar { width: 0; height: 0; }
+.askbox, .rvcard { max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: thin; }
+.askbox::-webkit-scrollbar, .rvcard::-webkit-scrollbar { width: 6px; }
+.askbox::-webkit-scrollbar-thumb, .rvcard::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 3px; }
+@media (max-width: 560px) {
+  .envgrid, #uvrDeps { grid-template-columns: 1fr; }
+  .envgrid .er, #uvrDeps .er { flex-wrap: wrap; align-items: flex-start; row-gap: 2px; }
+  .envgrid .er b, #uvrDeps .er b { margin-left: 0; width: 100%; padding-left: 14px;
+    white-space: normal; text-align: left; line-height: 1.45; }
+}
+
+/* ---- 补充：顶栏日志按钮 + 核对样式的日志弹窗 ---- */
+.icon svg { flex: none; display: block; }
+.logpop { max-width: 520px; height: min(560px, 86vh); }
+.logpopbody { flex: 1; min-height: 0; overflow: hidden; }
+.logpopbody .logframe { position: relative; flex: 1; min-height: 0; margin-top: 0; }
+#logPop { position: absolute; inset: 0; overflow: auto; max-height: none; }
+#logPop::-webkit-scrollbar { width: 8px; }
+#logPop::-webkit-scrollbar-track { background: transparent; }
+#logPop::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 4px; }
+#logPop::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+
+/* 状态行在依赖格里整行跨列，不被两列挤成半宽 */
+#uvrDeps .stateRow { grid-column: 1 / -1; }
+
+/* ---- 补充：依赖格任何宽度都单列（标签一行、值一行）；轻提示整条可点 ---- */
+.envgrid, #uvrDeps { grid-template-columns: 1fr; }
+.envgrid .er, #uvrDeps .er { flex-wrap: wrap; align-items: flex-start; row-gap: 2px; }
+.envgrid .er b, #uvrDeps .er b { margin-left: 0; width: 100%; padding-left: 14px;
+  white-space: normal; text-align: left; line-height: 1.45; }
+.toast.on { cursor: pointer; }
+
+/* ---- 补充：工作台流程时间线视口（吸收剩余高度，行均分填满，不留空白也不拉伸控件） ---- */
+#stageBox { display: flex; flex-direction: column; overflow: hidden; min-height: 150px; }
+#stageBox.fillsp { flex: 1 1 auto !important; min-height: 150px; }
+.stageframe { position: relative; flex: 1; min-height: 0; margin-top: 6px; }
+.stagelist { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; }
+.stagerow { flex: 1 1 0; min-height: 34px; display: flex; align-items: center; gap: 8px;
+  padding: 4px 6px; border-bottom: 1px solid #333; font-size: 11.5px; }
+.stagerow:last-child { border-bottom: 0; }
+.stagerow b { flex: 0 0 34px; font-weight: 600; color: var(--fg-dim); }
+.stagerow .sv { flex: 1; min-width: 0; color: var(--fg-hint); }
+.stagerow .stt { flex: none; color: var(--fg-hint); font-variant-numeric: tabular-nums; }
+.stagerow.on { background: #26374e; box-shadow: inset 2px 0 0 var(--accent); }
+.stagerow.on b, .stagerow.on .sv { color: #dceafc; }
+.stagerow.done .sv { color: var(--ok); }
+.stagelist::-webkit-scrollbar { width: 8px; }
+.stagelist::-webkit-scrollbar-track { background: transparent; }
+.stagelist::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 4px; }
+.stagelist::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+
+/* ============================================================================
+   左栏标题不换行
+   "引擎与密钥"5 个字 + 加粗在 680 宽下放不进卡片，被折成"引擎与密/钥"。
+   左栏卡片的宽度是设计稿定的，这里只让标题小半号、不折行。
+   ============================================================================ */
+.rail .ritem b, .rail .dent b { white-space: nowrap; }
+.rail .dent b { font-size: 12px; }
